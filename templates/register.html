@@ -1,12 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AgriProphets - Register</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        #LocationBtn {
+            display: flex;
+            justify-content: space-between;
+
+        }
+
+        #LocationBtn button {
+            padding: 7px 15px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* Place in your <style> tag */
+        #loaderWrapper {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(4px);
+            background-color: rgba(255, 255, 255, 0.3);
+            z-index: 9998;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loader {
+            width: 48px;
+            height: 48px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #4CAF50;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            z-index: 9999;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
 </head>
+
 <body>
+    <div id="loaderWrapper">
+        <div class="loader"></div>
+    </div>
     <header>
         <h1 data-translate-key="welcome">WELCOME TO AGRIPROPHETS</h1>
         <div id="languageSelectContainer">
@@ -21,7 +76,7 @@
             </select>
         </div>
     </header>
-    
+
     <nav>
         <ul>
             <li><a href="{{ url_for('index') }}" data-translate-key="home"><b>HOME</b></a></li>
@@ -30,7 +85,7 @@
             <li><a href="{{ url_for('report') }}" data-translate-key="report">REPORT</a></li>
         </ul>
     </nav>
-    
+
     <main>
         <h1 data-translate-key="register">Register</h1>
         <form id="registerForm">
@@ -38,7 +93,10 @@
             <input type="text" id="username" name="username" placeholder="Username" required />
             <label for="name" data-translate-key="name">Name:</label>
             <input type="text" id="name" name="name" placeholder="Name" required />
-            <label for="location" data-translate-key="location">Location:</label>
+            <div id="LocationBtn">
+                <label for="location" data-translate-key="location">Location:</label>
+                <button type="button" id="getLocationBtn">Get Location</button>
+            </div>
             <input type="text" id="location" name="location" placeholder="Location" required />
             <label for="email" data-translate-key="email">Email:</label>
             <input type="email" id="email" name="email" placeholder="Email" required />
@@ -47,13 +105,50 @@
             <label for="password" data-translate-key="password">Password:</label>
             <input type="password" id="password" name="password" placeholder="Password" required />
             <label for="confirm_password" data-translate-key="confirmPassword">Confirm Password:</label>
-            <input type="password" id="confirm_password" name="confirmPassword" placeholder="Confirm Password" required />
-            <button type="submit" data-translate-key="registerButton">Register</button>
+            <input type="password" id="confirm_password" name="confirmPassword" placeholder="Confirm Password"
+                required />
+            <input type="button" id="regBtn" style="cursor: pointer;" value="Register">
         </form>
         <p>Already have an account? <a href="{{ url_for('login') }}" data-translate-key="login">Login here</a>.</p>
-        
+
     </main>
-    
+
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.getElementById('getLocationBtn').addEventListener('click', function () {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(successCallback, errorCallback);
+            } else {
+                alert("Geolocation is not supported by this browser.");
+            }
+
+            function successCallback(position) {
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+
+                // Use Nominatim API for reverse geocoding (free)
+                fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`)
+                    .then(response => response.json())
+                    .then(data => {
+                        console.log(data);
+
+                        const add = data.address
+                        const location = `${add.suburb}, ${add.county}`;
+                        document.getElementById('location').value = location;
+                    })
+                    .catch(error => {
+                        console.error("Error during reverse geocoding:", error);
+                        alert("Failed to fetch location name.");
+                    });
+            }
+
+            function errorCallback(error) {
+                console.error("Geolocation error:", error);
+                alert("Unable to retrieve your location.");
+            }
+        });
+    </script>
+
 </body>
+
 </html>

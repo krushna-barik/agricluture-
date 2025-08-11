@@ -15,7 +15,7 @@ def predict_potato_price(fertilizer_price, petrol_price, current_price, date, ra
         'ds': [pd.to_datetime(date)],
         'Fertilizer': [fertilizer_price],
         'Petrol Price': [petrol_price],
-        'District Name': [0],  # Replace with actual district code if applicable
+        'District Name': [0],  
         'Lag_Price': [current_price],
         'Rainfall': [rainfall_data]
     })
@@ -36,12 +36,13 @@ def predict_potato_price(fertilizer_price, petrol_price, current_price, date, ra
 
     return prediction[0]
 
+
 # Example usage
-fertilizer_price = 20000.0
-petrol_price = 104.0
-current_price = 2200.0
-date = '2024-01-05'
-rainfall_data = 110.0
+fertilizer_price = 12000.0
+petrol_price = 102.0
+current_price = 1500.86 
+date = '2024-01-03'
+rainfall_data = 90.0
 
 predicted_price = predict_potato_price(fertilizer_price, petrol_price, current_price, date, rainfall_data)
 print(f"Predicted Potato Price: {predicted_price:.2f} Rs./Quintal")
